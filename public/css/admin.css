@@ -1,0 +1,14 @@
+.admin-login-bg {
+  background: radial-gradient(circle at top right, rgba(197, 160, 89, 0.2), transparent 45%),
+              linear-gradient(135deg, #0B1016 0%, #121923 60%, #1E293B 100%);
+}
+
+.admin-tab-active {
+  background-color: #0B1016;
+  color: #C5A059;
+  box-shadow: 0 6px 18px -8px rgba(11, 16, 22, 0.45);
+}
+
+.admin-table-row:hover {
+  background-color: rgba(247, 244, 238, 0.65);
+}

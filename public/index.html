@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The City Developments | ذا سيتي للتطوير العقاري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B1016',
+            charcoal: '#121923',
+            gold: { DEFAULT: '#C5A059', light: '#D9BC82', dark: '#A37E36' },
+            sand: '#F7F4EE',
+            sandDark: '#ECE6DA'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Project Details Modal -->
+  <div id="project-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-sandDark overflow-hidden my-auto fade-in">
+      <div id="project-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 bg-obsidian/95 backdrop-blur-md border-b border-white/10 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <button type="button" onclick="PublicApp.navigate('home')" class="flex items-center gap-3 text-right shrink-0">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-obsidian shadow-lg">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-en font-bold tracking-wide text-sm sm:text-base text-white">THE CITY</div>
+          <div class="text-[11px] font-medium text-gold tracking-wider">DEVELOPMENTS</div>
+        </div>
+      </button>
+
+      <nav id="desktop-nav" class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-200">
+        <button type="button" data-nav="home" onclick="PublicApp.navigate('home')" class="hover:text-gold transition">الرئيسية</button>
+        <button type="button" data-nav="about" onclick="PublicApp.navigate('about')" class="hover:text-gold transition">عن الشركة</button>
+        <button type="button" data-nav="projects" onclick="PublicApp.navigate('projects')" class="hover:text-gold transition">المشروعات</button>
+        <button type="button" data-nav="investment" onclick="PublicApp.navigate('investment')" class="hover:text-gold transition">مفهوم الاستثمار</button>
+        <button type="button" data-nav="leadership" onclick="PublicApp.navigate('leadership')" class="hover:text-gold transition">الإدارة</button>
+        <button type="button" data-nav="contact" onclick="PublicApp.navigate('contact')" class="hover:text-gold transition">تواصل معنا</button>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="PublicApp.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl border border-white/15 text-slate-200">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-charcoal border-t border-white/10 px-4 py-4 space-y-2">
+      <button type="button" onclick="PublicApp.navigate('home'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">الرئيسية</button>
+      <button type="button" onclick="PublicApp.navigate('about'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">عن الشركة</button>
+      <button type="button" onclick="PublicApp.navigate('projects'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">المشروعات</button>
+      <button type="button" onclick="PublicApp.navigate('investment'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">مفهوم الاستثمار</button>
+      <button type="button" onclick="PublicApp.navigate('leadership'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">الإدارة</button>
+      <button type="button" onclick="PublicApp.navigate('contact'); PublicApp.toggleMobileMenu(false)" class="block w-full text-right px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/5">تواصل معنا</button>
+    </div>
+  </header>
+
+  <main id="app-root" class="flex-1">
+    <div class="min-h-[60vh] flex items-center justify-center">
+      <div class="text-slate-500 text-sm font-semibold">جارٍ تحميل بيانات الموقع...</div>
+    </div>
+  </main>
+
+  <footer class="bg-obsidian text-slate-300 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div class="lg:col-span-2">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-obsidian">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-en font-bold text-white tracking-wide">The City Developments</div>
+              <div class="text-xs text-gold">ذا سيتي للتطوير العقاري</div>
+            </div>
+          </div>
+          <p class="text-sm text-slate-400 max-w-md leading-relaxed mb-5">
+            مشروعات تجارية برؤية تركز على الموقع، التصميم، جودة التنفيذ، والاستعداد للتشغيل.
+          </p>
+          <a id="footer-whatsapp" href="https://wa.me/201042434242" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 text-sm font-semibold hover:bg-emerald-600 hover:text-white transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>تواصل عبر WhatsApp</span>
+          </a>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm mb-4">روابط سريعة</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><button type="button" onclick="PublicApp.navigate('home')" class="hover:text-gold transition">الرئيسية</button></li>
+            <li><button type="button" onclick="PublicApp.navigate('about')" class="hover:text-gold transition">عن الشركة</button></li>
+            <li><button type="button" onclick="PublicApp.navigate('projects')" class="hover:text-gold transition">المشروعات</button></li>
+            <li><button type="button" onclick="PublicApp.navigate('investment')" class="hover:text-gold transition">مفهوم الاستثمار</button></li>
+            <li><button type="button" onclick="PublicApp.navigate('leadership')" class="hover:text-gold transition">الإدارة</button></li>
+            <li><button type="button" onclick="PublicApp.navigate('contact')" class="hover:text-gold transition">تواصل معنا</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold text-sm mb-4">تواصل معنا</h4>
+          <ul class="space-y-3 text-sm" id="footer-contact-list"></ul>
+        </div>
+      </div>
+      <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p class="font-en">© 2026 The City Developments. All rights reserved.</p>
+        <p>البناء يسبق البداية — <span class="font-en text-gold/80">Designed for Business. Built for Operation.</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <a id="floating-whatsapp" href="https://wa.me/201042434242" target="_blank" rel="noopener noreferrer" class="fixed bottom-5 right-5 z-40 p-3.5 rounded-full bg-emerald-600 text-white shadow-xl hover:bg-emerald-500 transition flex items-center justify-center" aria-label="WhatsApp">
+    <i data-lucide="message-circle" class="w-6 h-6"></i>
+  </a>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/public.js"></script>
+</body>
+</html>

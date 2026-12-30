@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الأدمن | The City Developments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B1016',
+            charcoal: '#121923',
+            gold: { DEFAULT: '#C5A059', light: '#D9BC82', dark: '#A37E36' },
+            sand: '#F7F4EE',
+            sandDark: '#ECE6DA'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body class="min-h-screen bg-slate-100">
+
+  <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-obsidian/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-sandDark fade-in">
+      <h3 id="confirm-title" class="text-lg font-bold text-obsidian mb-2">تأكيد الحذف</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold">إلغاء</button>
+        <button id="confirm-ok-btn" type="button" class="px-5 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login View -->
+  <section id="login-view" class="hidden min-h-screen admin-login-bg flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-gold/25 overflow-hidden fade-in">
+      <div class="bg-obsidian p-8 text-center text-white">
+        <div class="w-14 h-14 mx-auto rounded-2xl gold-gradient text-obsidian flex items-center justify-center mb-4 shadow-lg">
+          <i data-lucide="shield-check" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold mb-1">تسجيل دخول الأدمن</h1>
+        <p class="text-xs text-gold font-en tracking-widest">THE CITY DEVELOPMENTS CMS</p>
+      </div>
+      <form id="login-form" class="p-8 space-y-5">
+        <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني</label>
+          <input id="login-email" type="email" required placeholder="admin@thecitydevelopments.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-en focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور</label>
+          <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-bold text-sm hover:opacity-95 transition shadow-md">
+          دخول إلى لوحة التحكم
+        </button>
+        <div class="text-center pt-2">
+          <a href="/" class="text-xs font-semibold text-slate-500 hover:text-gold-dark transition">← العودة إلى الموقع العام</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Authenticated Dashboard View -->
+  <section id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <header class="bg-obsidian text-white border-b border-white/10 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl gold-gradient text-obsidian flex items-center justify-center">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm leading-tight">لوحة تحكم ذا سيتي</div>
+            <div id="admin-user-label" class="text-[11px] text-gold font-en"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="/" target="_blank" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">معاينة الموقع</span>
+          </a>
+          <button type="button" onclick="AdminApp.logout()" class="px-3.5 py-2 rounded-xl bg-red-600/20 border border-red-500/30 text-red-200 hover:bg-red-600 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>خروج</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1">
+      <div id="admin-tabs" class="flex items-center gap-2 overflow-x-auto pb-2 mb-6"></div>
+      <div id="admin-content" class="fade-in"></div>
+    </div>
+  </section>
+
+  <!-- Project Modal -->
+  <div id="admin-project-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-sandDark overflow-hidden my-auto fade-in">
+      <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
+        <h3 id="admin-project-modal-title" class="text-lg font-bold">إضافة مشروع جديد</h3>
+        <button type="button" onclick="AdminApp.closeProjectModal()" class="p-1.5 rounded-lg text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="admin-project-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="pf-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المشروع *</label>
+            <input id="pf-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">المدينة *</label>
+            <input id="pf-city" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">التصنيف *</label>
+            <input id="pf-category" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">الحالة *</label>
+            <select id="pf-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-gold">
+              <option value="قائم">قائم</option>
+              <option value="قيد التطوير">قيد التطوير</option>
+              <option value="قريبًا">قريبًا</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">الوصف *</label>
+          <textarea id="pf-description" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">المميزات (مفصولة بفاصلة)</label>
+          <input id="pf-highlights" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">مساحة الأرض (م²)</label>
+            <input id="pf-landArea" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البناء (%)</label>
+            <input id="pf-builtRatio" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البلازا (%)</label>
+            <input id="pf-plazaRatio" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">رابط الصورة أو مسارها داخل /assets/</label>
+          <input id="pf-image" type="text" placeholder="/assets/masa-mall.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-en" />
+        </div>
+        <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+          <input id="pf-spotlight" type="checkbox" class="w-4 h-4 accent-gold" />
+          <span>تعيين كمشروع مميز (Spotlight)</span>
+        </label>
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <button type="button" onclick="AdminApp.closeProjectModal()" class="px-5 py-2 rounded-xl border border-slate-200 text-sm font-semibold">إلغاء</button>
+          <button type="submit" class="px-6 py-2 rounded-xl gold-gradient text-obsidian text-sm font-bold">حفظ في قاعدة البيانات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leader Modal -->
+  <div id="admin-leader-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-sandDark overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
+        <h3 id="admin-leader-modal-title" class="text-lg font-bold">إضافة عضو إدارة</h3>
+        <button type="button" onclick="AdminApp.closeLeaderModal()" class="p-1.5 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="admin-leader-form" class="p-6 space-y-4">
+        <input type="hidden" id="lf-id" />
+        <div class="grid grid-cols-2 gap-4">
+          <input id="lf-name" type="text" required placeholder="الاسم" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="lf-initials" type="text" maxlength="3" placeholder="الأحرف (مثال HM)" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-en uppercase" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <input id="lf-roleAr" type="text" required placeholder="المنصب بالعربية" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <input id="lf-roleEn" type="text" placeholder="ROLE EN" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-en" />
+        </div>
+        <textarea id="lf-bio" rows="3" required placeholder="نبذة مختصرة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="AdminApp.closeLeaderModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold">إلغاء</button>
+          <button type="submit" class="px-6 py-2 rounded-xl gold-gradient text-obsidian text-sm font-bold">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Value Modal -->
+  <div id="admin-value-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-sandDark overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
+        <h3 id="admin-value-modal-title" class="text-lg font-bold">إضافة قيمة</h3>
+        <button type="button" onclick="AdminApp.closeValueModal()" class="p-1.5 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="admin-value-form" class="p-6 space-y-4">
+        <input type="hidden" id="vf-id" />
+        <input id="vf-title" type="text" required placeholder="العنوان" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <textarea id="vf-desc" rows="3" required placeholder="الوصف" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="AdminApp.closeValueModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold">إلغاء</button>
+          <button type="submit" class="px-6 py-2 rounded-xl gold-gradient text-obsidian text-sm font-bold">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

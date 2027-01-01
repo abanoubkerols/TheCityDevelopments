@@ -1,6 +1,5 @@
 -- ============================================================
 -- The City Developments — Supabase (PostgreSQL) Schema
--- Paste & run this entire file in Supabase -> SQL Editor
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS users (

@@ -1,6 +1,5 @@
 -- ============================================================
 -- Migration v2: Extra Project Details for Existing Supabase DB
--- Paste & run this in Supabase -> SQL Editor
 -- ============================================================
 
 ALTER TABLE projects

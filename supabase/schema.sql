@@ -25,6 +25,12 @@ CREATE TABLE IF NOT EXISTS projects (
   land_area NUMERIC,
   built_ratio NUMERIC,
   plaza_ratio NUMERIC,
+  location_details TEXT,
+  delivery_date TEXT,
+  starting_price TEXT,
+  payment_plan TEXT,
+  unit_types TEXT,
+  total_floors TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -72,8 +78,7 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT NOT NULL
 );
 
--- Recommended: Enable RLS with NO public policies so ONLY your backend
--- using SUPABASE_SERVICE_ROLE_KEY can read/write these tables securely.
+-- Enable RLS (only backend service_role can access)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE project_floors ENABLE ROW LEVEL SECURITY;
@@ -81,3 +86,10 @@ ALTER TABLE leaders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE company_values ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE settings ENABLE ROW LEVEL SECURITY;
+
+-- Explicit grants for service_role
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO service_role;

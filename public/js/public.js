@@ -408,6 +408,16 @@ const PublicApp = (() => {
       </div>
       <div class="p-6 space-y-6 max-h-[65vh] overflow-y-auto">
         <p class="text-slate-600 leading-relaxed">${esc(p.description)}</p>
+        ${(p.locationDetails || p.unitTypes || p.startingPrice || p.paymentPlan || p.deliveryDate || p.totalFloors) ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          ${p.locationDetails ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold mb-0.5">الموقع والمعالم</div><div class="text-obsidian font-semibold">${esc(p.locationDetails)}</div></div>` : ''}
+          ${p.unitTypes ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold mb-0.5">أنواع الوحدات</div><div class="text-obsidian font-semibold">${esc(p.unitTypes)}</div></div>` : ''}
+          ${p.startingPrice ? `<div class="p-3 rounded-xl bg-amber-50/70 border border-gold/30"><div class="text-[11px] text-gold-dark font-bold mb-0.5">السعر يبدأ من</div><div class="text-obsidian font-bold">${esc(p.startingPrice)}</div></div>` : ''}
+          ${p.paymentPlan ? `<div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200"><div class="text-[11px] text-emerald-700 font-bold mb-0.5">أنظمة السداد</div><div class="text-obsidian font-semibold">${esc(p.paymentPlan)}</div></div>` : ''}
+          ${p.deliveryDate ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold mb-0.5">موعد الاستلام</div><div class="text-obsidian font-semibold">${esc(p.deliveryDate)}</div></div>` : ''}
+          ${p.totalFloors ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[11px] text-slate-500 font-bold mb-0.5">تكوين المبنى</div><div class="text-obsidian font-semibold">${esc(p.totalFloors)}</div></div>` : ''}
+        </div>` : ''}
+        ${(p.highlights && p.highlights.length) ? `<div class="flex flex-wrap gap-2">${p.highlights.map(h => `<span class="px-3 py-1 rounded-full bg-sand border border-sandDark text-xs font-semibold text-obsidian">${esc(h)}</span>`).join('')}</div>` : ''}
         ${p.landArea ? `
         <div class="grid grid-cols-3 gap-4 text-center">
           <div class="p-4 rounded-2xl bg-sand border border-sandDark"><div class="font-extrabold font-en text-lg">${Number(p.landArea).toLocaleString()} م²</div><div class="text-xs text-slate-500">مساحة الأرض</div></div>

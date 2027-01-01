@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة الأدمن | The City Developments</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="shortcut icon" href="/assets/favicon.ico" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -48,9 +51,7 @@
   <section id="login-view" class="hidden min-h-screen admin-login-bg flex items-center justify-center p-4">
     <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-gold/25 overflow-hidden fade-in">
       <div class="bg-obsidian p-8 text-center text-white">
-        <div class="w-14 h-14 mx-auto rounded-2xl gold-gradient text-obsidian flex items-center justify-center mb-4 shadow-lg">
-          <i data-lucide="shield-check" class="w-7 h-7"></i>
-        </div>
+        <img src="/assets/logo.jpg" alt="The City Developments Logo" class="w-24 h-24 mx-auto rounded-2xl object-cover border border-gold/40 bg-black mb-4 shadow-lg" />
         <h1 class="text-2xl font-extrabold mb-1">تسجيل دخول الأدمن</h1>
         <p class="text-xs text-gold font-en tracking-widest">THE CITY DEVELOPMENTS CMS</p>
       </div>
@@ -79,9 +80,7 @@
     <header class="bg-obsidian text-white border-b border-white/10 sticky top-0 z-40">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl gold-gradient text-obsidian flex items-center justify-center">
-            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-          </div>
+          <img src="/assets/logo.jpg" alt="The City Developments Logo" class="w-10 h-10 rounded-xl object-cover border border-gold/40 bg-black shrink-0" />
           <div>
             <div class="font-bold text-sm leading-tight">لوحة تحكم ذا سيتي</div>
             <div id="admin-user-label" class="text-[11px] text-gold font-en"></div>
@@ -106,27 +105,29 @@
     </div>
   </section>
 
-  <!-- Project Modal -->
-  <div id="admin-project-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-sandDark overflow-hidden my-auto fade-in">
+  <!-- Rich Project Add/Edit Modal -->
+  <div id="admin-project-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-obsidian/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-sandDark overflow-hidden my-auto fade-in">
       <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
         <h3 id="admin-project-modal-title" class="text-lg font-bold">إضافة مشروع جديد</h3>
         <button type="button" onclick="AdminApp.closeProjectModal()" class="p-1.5 rounded-lg text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form id="admin-project-form" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      <form id="admin-project-form" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="pf-id" />
+
+        <!-- Basic Info -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المشروع *</label>
-            <input id="pf-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+            <input id="pf-name" type="text" required placeholder="مثال: MASA Mall" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">المدينة *</label>
-            <input id="pf-city" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+            <input id="pf-city" type="text" required placeholder="مثال: مدينة الشروق" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">التصنيف *</label>
-            <input id="pf-category" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
+            <input id="pf-category" type="text" required placeholder="تجاري • طبي • إداري" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">الحالة *</label>
@@ -137,39 +138,99 @@
             </select>
           </div>
         </div>
+
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">الوصف *</label>
-          <textarea id="pf-description" rows="3" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold"></textarea>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">وصف المشروع *</label>
+          <textarea id="pf-description" rows="3" required placeholder="اكتب وصفًا واضحًا وشاملًا للمشروع..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold"></textarea>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">المميزات (مفصولة بفاصلة)</label>
-          <input id="pf-highlights" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-gold" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">مساحة الأرض (م²)</label>
-            <input id="pf-landArea" type="number" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+
+        <!-- Extended Details -->
+        <div class="p-4 rounded-2xl bg-sand/70 border border-sandDark space-y-4">
+          <div class="text-xs font-bold text-gold-dark">تفاصيل إضافية لتوضيح المشروع</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">تفاصيل الموقع والمعالم القريبة</label>
+              <input id="pf-locationDetails" type="text" placeholder="مثال: بالقرب من شارع جمال عبد الناصر وأمام حديقة أهل مصر" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">أنواع الوحدات والأنشطة</label>
+              <input id="pf-unitTypes" type="text" placeholder="مثال: محلات تجارية، عيادات طبية، مكاتب إدارية" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">السعر يبدأ من</label>
+              <input id="pf-startingPrice" type="text" placeholder="مثال: 4,500,000 ج.م" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">أنظمة السداد والتقسيط</label>
+              <input id="pf-paymentPlan" type="text" placeholder="مثال: 10% مقدم وتقسيط حتى 7 سنوات" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">موعد الاستلام</label>
+              <input id="pf-deliveryDate" type="text" placeholder="مثال: استلام فوري / الربع الرابع 2027" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">عدد الأدوار / تكوين المبنى</label>
+              <input id="pf-totalFloors" type="text" placeholder="مثال: أرضي + 4 أدوار متكررة" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">مساحة الأرض (م²)</label>
+              <input id="pf-landArea" type="number" min="0" placeholder="2500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البناء (%)</label>
+              <input id="pf-builtRatio" type="number" min="0" max="100" placeholder="60" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البلازا (%)</label>
+              <input id="pf-plazaRatio" type="number" min="0" max="100" placeholder="40" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البناء (%)</label>
-            <input id="pf-builtRatio" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">نسبة البلازا (%)</label>
-            <input id="pf-plazaRatio" type="number" min="0" max="100" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">المميزات الرئيسية (مفصولة بفاصلة)</label>
+            <input id="pf-highlights" type="text" placeholder="موقع استراتيجي, إطلالة مميزة, حركة سكنية قائمة" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">رابط الصورة أو مسارها داخل /assets/</label>
-          <input id="pf-image" type="text" placeholder="/assets/masa-mall.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-en" />
+
+        <!-- Device Image Picker -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">صورة المشروع (اختر من جهازك أو ضع رابطًا)</label>
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-obsidian text-gold text-xs font-bold cursor-pointer hover:opacity-90 transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>اختيار صورة من الجهاز</span>
+              <input id="pf-image-file" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <img id="pf-image-preview" src="/assets/masa-mall.jpg" alt="معاينة الصورة" class="w-28 h-20 rounded-xl object-cover border border-slate-200 bg-white shrink-0" />
+            <div class="flex-1 w-full space-y-1.5">
+              <input id="pf-image" type="text" placeholder="/assets/masa-mall.jpg أو رابط صورة" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-en" />
+              <p id="pf-image-status" class="text-[11px] text-slate-500">يتم ضغط الصورة المختارة من الجهاز تلقائيًا لتُحفظ بسرعة داخل قاعدة البيانات.</p>
+            </div>
+          </div>
         </div>
+
+        <!-- Dynamic Floors Builder -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-slate-700">توزيع الأدوار والمساحات (اختياري)</div>
+            <button type="button" onclick="AdminApp.addFloorRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gold/20 text-gold-dark text-xs font-bold hover:bg-gold hover:text-obsidian transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> إضافة دور
+            </button>
+          </div>
+          <div id="pf-floors-container" class="space-y-2"></div>
+        </div>
+
         <label class="flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
           <input id="pf-spotlight" type="checkbox" class="w-4 h-4 accent-gold" />
-          <span>تعيين كمشروع مميز (Spotlight)</span>
+          <span>تعيين كمشروع مميز (Spotlight) في الصفحة الرئيسية</span>
         </label>
+
         <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-          <button type="button" onclick="AdminApp.closeProjectModal()" class="px-5 py-2 rounded-xl border border-slate-200 text-sm font-semibold">إلغاء</button>
-          <button type="submit" class="px-6 py-2 rounded-xl gold-gradient text-obsidian text-sm font-bold">حفظ في قاعدة البيانات</button>
+          <button type="button" onclick="AdminApp.closeProjectModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-obsidian text-sm font-bold shadow-sm">حفظ في قاعدة البيانات</button>
         </div>
       </form>
     </div>

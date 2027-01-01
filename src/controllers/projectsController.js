@@ -11,18 +11,37 @@ function mapProjectRow(row, floors = []) {
     description: row.description,
     highlights: Array.isArray(row.highlights_json) ? row.highlights_json : [],
     image: row.image,
-    landArea: row.land_area !== null ? Number(row.land_area) : null,
-    builtRatio: row.built_ratio !== null ? Number(row.built_ratio) : null,
-    plazaRatio: row.plaza_ratio !== null ? Number(row.plaza_ratio) : null,
+    landArea: row.land_area !== null && row.land_area !== undefined ? Number(row.land_area) : null,
+    builtRatio: row.built_ratio !== null && row.built_ratio !== undefined ? Number(row.built_ratio) : null,
+    plazaRatio: row.plaza_ratio !== null && row.plaza_ratio !== undefined ? Number(row.plaza_ratio) : null,
+    locationDetails: row.location_details || '',
+    deliveryDate: row.delivery_date || '',
+    startingPrice: row.starting_price || '',
+    paymentPlan: row.payment_plan || '',
+    unitTypes: row.unit_types || '',
+    totalFloors: row.total_floors || '',
     floors: floors.map(f => ({
       label: f.label,
-      labelEn: f.label_en,
+      labelEn: f.label_en || '',
       area: Number(f.area),
       usage: f.usage
     })),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
+}
+
+function normalizeFloors(floors) {
+  if (!Array.isArray(floors)) return [];
+  return floors
+    .filter(f => f && String(f.label || '').trim() && Number(f.area) > 0 && String(f.usage || '').trim())
+    .map((f, idx) => ({
+      label: String(f.label).trim(),
+      label_en: String(f.labelEn || '').trim(),
+      area: Number(f.area),
+      usage: String(f.usage).trim(),
+      sort_order: idx + 1
+    }));
 }
 
 async function listProjects(req, res, next) {
@@ -84,7 +103,12 @@ async function getProjectById(req, res, next) {
 async function createProject(req, res, next) {
   try {
     const db = getSupabase();
-    const { name, city, category, status, spotlight, description, highlights, image, landArea, builtRatio, plazaRatio, floors } = req.body;
+    const {
+      name, city, category, status, spotlight, description, highlights, image,
+      landArea, builtRatio, plazaRatio,
+      locationDetails, deliveryDate, startingPrice, paymentPlan, unitTypes, totalFloors,
+      floors
+    } = req.body;
 
     if (!name || !city || !description) {
       return res.status(400).json({ error: 'الاسم والمدينة والوصف حقول مطلوبة.' });
@@ -113,7 +137,13 @@ async function createProject(req, res, next) {
         image: String(image || '/assets/masa-mall.jpg').trim(),
         land_area: landArea ? Number(landArea) : null,
         built_ratio: builtRatio ? Number(builtRatio) : null,
-        plaza_ratio: plazaRatio ? Number(plazaRatio) : null
+        plaza_ratio: plazaRatio ? Number(plazaRatio) : null,
+        location_details: String(locationDetails || '').trim() || null,
+        delivery_date: String(deliveryDate || '').trim() || null,
+        starting_price: String(startingPrice || '').trim() || null,
+        payment_plan: String(paymentPlan || '').trim() || null,
+        unit_types: String(unitTypes || '').trim() || null,
+        total_floors: String(totalFloors || '').trim() || null
       })
       .select()
       .single();
@@ -121,22 +151,12 @@ async function createProject(req, res, next) {
     if (error) return next(error);
 
     let insertedFloors = [];
-    if (Array.isArray(floors) && floors.length > 0) {
-      const floorRows = floors
-        .filter(f => f.label && f.area && f.usage)
-        .map((f, idx) => ({
-          project_id: id,
-          label: String(f.label).trim(),
-          label_en: String(f.labelEn || '').trim(),
-          area: Number(f.area),
-          usage: String(f.usage).trim(),
-          sort_order: idx + 1
-        }));
-      if (floorRows.length > 0) {
-        const { data: fData, error: fErr } = await db.from('project_floors').insert(floorRows).select();
-        if (fErr) return next(fErr);
-        insertedFloors = fData || [];
-      }
+    const normalizedFloors = normalizeFloors(floors);
+    if (normalizedFloors.length > 0) {
+      const floorRows = normalizedFloors.map(f => ({ ...f, project_id: id }));
+      const { data: fData, error: fErr } = await db.from('project_floors').insert(floorRows).select();
+      if (fErr) return next(fErr);
+      insertedFloors = fData || [];
     }
 
     return res.status(201).json({ project: mapProjectRow(created, insertedFloors) });
@@ -153,7 +173,13 @@ async function updateProject(req, res, next) {
     if (fetchErr) return next(fetchErr);
     if (!existing) return res.status(404).json({ error: 'المشروع غير موجود.' });
 
-    const { name, city, category, status, spotlight, description, highlights, image, landArea, builtRatio, plazaRatio } = req.body;
+    const {
+      name, city, category, status, spotlight, description, highlights, image,
+      landArea, builtRatio, plazaRatio,
+      locationDetails, deliveryDate, startingPrice, paymentPlan, unitTypes, totalFloors,
+      floors
+    } = req.body;
+
     const highlightsArr = highlights === undefined
       ? (existing.highlights_json || [])
       : Array.isArray(highlights)
@@ -164,7 +190,7 @@ async function updateProject(req, res, next) {
       await db.from('projects').update({ spotlight: false }).neq('id', id);
     }
 
-    const { data: updated, error } = await db
+    const { error: updErr } = await db
       .from('projects')
       .update({
         name: name !== undefined ? String(name).trim() : existing.name,
@@ -178,13 +204,35 @@ async function updateProject(req, res, next) {
         land_area: landArea !== undefined ? (landArea ? Number(landArea) : null) : existing.land_area,
         built_ratio: builtRatio !== undefined ? (builtRatio ? Number(builtRatio) : null) : existing.built_ratio,
         plaza_ratio: plazaRatio !== undefined ? (plazaRatio ? Number(plazaRatio) : null) : existing.plaza_ratio,
+        location_details: locationDetails !== undefined ? (String(locationDetails).trim() || null) : existing.location_details,
+        delivery_date: deliveryDate !== undefined ? (String(deliveryDate).trim() || null) : existing.delivery_date,
+        starting_price: startingPrice !== undefined ? (String(startingPrice).trim() || null) : existing.starting_price,
+        payment_plan: paymentPlan !== undefined ? (String(paymentPlan).trim() || null) : existing.payment_plan,
+        unit_types: unitTypes !== undefined ? (String(unitTypes).trim() || null) : existing.unit_types,
+        total_floors: totalFloors !== undefined ? (String(totalFloors).trim() || null) : existing.total_floors,
         updated_at: new Date().toISOString()
       })
-      .eq('id', id)
+      .eq('id', id);
+
+    if (updErr) return next(updErr);
+
+    if (Array.isArray(floors)) {
+      await db.from('project_floors').delete().eq('project_id', id);
+      const normalizedFloors = normalizeFloors(floors);
+      if (normalizedFloors.length > 0) {
+        const floorRows = normalizedFloors.map(f => ({ ...f, project_id: id }));
+        const { error: fErr } = await db.from('project_floors').insert(floorRows);
+        if (fErr) return next(fErr);
+      }
+    }
+
+    const { data: updated, error: reFetchErr } = await db
+      .from('projects')
       .select('*, project_floors(label, label_en, area, usage, sort_order)')
+      .eq('id', id)
       .single();
 
-    if (error) return next(error);
+    if (reFetchErr) return next(reFetchErr);
     const sortedFloors = (updated.project_floors || []).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
     return res.json({ project: mapProjectRow(updated, sortedFloors) });
   } catch (err) {

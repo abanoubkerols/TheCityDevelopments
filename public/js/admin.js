@@ -1,5 +1,5 @@
 /**
- * Admin Dashboard Logic — Protected by JWT Auth & Connected to SQLite Backend
+ * Admin Dashboard Logic — Protected by JWT Auth & Connected to Supabase Backend
  */
 const AdminApp = (() => {
   let user = null;
@@ -7,6 +7,7 @@ const AdminApp = (() => {
   let data = { projects: [], inquiries: [], leaders: [], values: [], settings: {} };
   let charts = {};
   let confirmCb = null;
+  let currentFloors = [];
 
   function esc(str) {
     return String(str ?? '')
@@ -170,19 +171,28 @@ const AdminApp = (() => {
     return `
       <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex items-center justify-between">
-          <h3 class="font-bold text-obsidian">إدارة المشروعات (SQLite)</h3>
+          <h3 class="font-bold text-obsidian">إدارة المشروعات (Supabase)</h3>
           <button type="button" onclick="AdminApp.openProjectModal()" class="px-4 py-2 rounded-xl gold-gradient text-obsidian font-bold text-sm">+ إضافة مشروع</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-xs text-slate-600">
-              <tr><th class="px-5 py-3">المشروع</th><th class="px-5 py-3">المدينة</th><th class="px-5 py-3">الحالة</th><th class="px-5 py-3">مميز</th><th class="px-5 py-3 text-left">إجراءات</th></tr>
+              <tr><th class="px-5 py-3">المشروع</th><th class="px-5 py-3">المدينة</th><th class="px-5 py-3">السعر يبدأ من</th><th class="px-5 py-3">الحالة</th><th class="px-5 py-3">مميز</th><th class="px-5 py-3 text-left">إجراءات</th></tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${data.projects.map(p => `
                 <tr class="admin-table-row">
-                  <td class="px-5 py-3 font-bold font-en">${esc(p.name)}</td>
+                  <td class="px-5 py-3">
+                    <div class="flex items-center gap-3">
+                      <img src="${esc(p.image || '/assets/masa-mall.jpg')}" alt="" class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0" />
+                      <div>
+                        <div class="font-bold font-en text-obsidian">${esc(p.name)}</div>
+                        <div class="text-[11px] text-slate-500">${esc(p.category)}</div>
+                      </div>
+                    </div>
+                  </td>
                   <td class="px-5 py-3">${esc(p.city)}</td>
+                  <td class="px-5 py-3 text-xs text-slate-600">${p.startingPrice ? esc(p.startingPrice) : '—'}</td>
                   <td class="px-5 py-3">${esc(p.status)}</td>
                   <td class="px-5 py-3"><button type="button" onclick="AdminApp.setSpotlight('${esc(p.id)}')" class="${p.spotlight ? 'text-gold font-bold' : 'text-slate-400'}">${p.spotlight ? '★ مميز' : '☆ تعيين'}</button></td>
                   <td class="px-5 py-3 text-left whitespace-nowrap">
@@ -205,13 +215,28 @@ const AdminApp = (() => {
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-xs text-slate-600">
-              <tr><th class="px-5 py-3">العميل</th><th class="px-5 py-3">المشروع</th><th class="px-5 py-3">الرسالة</th><th class="px-5 py-3">الحالة</th><th class="px-5 py-3 text-left">حذف</th></tr>
+              <tr>
+                <th class="px-5 py-3">العميل</th>
+                <th class="px-5 py-3">البريد الإلكتروني</th>
+                <th class="px-5 py-3">المشروع</th>
+                <th class="px-5 py-3">الرسالة</th>
+                <th class="px-5 py-3">الحالة</th>
+                <th class="px-5 py-3 text-left">حذف</th>
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${data.inquiries.map(i => `
                 <tr class="admin-table-row">
-                  <td class="px-5 py-3"><div class="font-bold">${esc(i.name)}</div><div class="text-xs text-slate-500 font-en">${esc(i.phone)}</div></td>
-                  <td class="px-5 py-3 font-en text-gold-dark font-semibold">${esc(i.project)}</td>
+                  <td class="px-5 py-3 whitespace-nowrap">
+                    <div class="font-bold text-obsidian">${esc(i.name)}</div>
+                    <div class="text-xs text-slate-500 font-en" dir="ltr">${esc(i.phone)}</div>
+                  </td>
+                  <td class="px-5 py-3 whitespace-nowrap font-en text-xs">
+                    ${i.email
+                      ? `<a href="mailto:${esc(i.email)}" class="text-blue-700 hover:underline">${esc(i.email)}</a>`
+                      : '<span class="text-slate-400">—</span>'}
+                  </td>
+                  <td class="px-5 py-3 font-en text-gold-dark font-semibold whitespace-nowrap">${esc(i.project)}</td>
                   <td class="px-5 py-3 text-slate-600 max-w-xs">${esc(i.message)}</td>
                   <td class="px-5 py-3">
                     <select onchange="AdminApp.updateInquiryStatus('${esc(i.id)}', this.value)" class="px-2.5 py-1 rounded-lg border text-xs font-bold bg-white">
@@ -222,7 +247,7 @@ const AdminApp = (() => {
                   </td>
                   <td class="px-5 py-3 text-left"><button type="button" onclick="AdminApp.deleteInquiry('${esc(i.id)}')" class="px-3 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">حذف</button></td>
                 </tr>
-              `).join('') || '<tr><td colspan="5" class="p-8 text-center text-slate-500">لا توجد استفسارات.</td></tr>'}
+              `).join('') || '<tr><td colspan="6" class="p-8 text-center text-slate-500">لا توجد استفسارات.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -290,11 +315,25 @@ const AdminApp = (() => {
         </form>
 
         <div class="space-y-4">
-          <form id="adm-password-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
-            <h3 class="font-bold text-obsidian text-sm">تغيير كلمة مرور الأدمن</h3>
-            <input id="pw-current" type="password" required placeholder="كلمة المرور الحالية" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-            <input id="pw-new" type="password" required minlength="8" placeholder="كلمة المرور الجديدة (8+ أحرف)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-obsidian text-gold font-bold text-sm">تحديث كلمة المرور</button>
+          <form id="adm-account-form" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+            <h3 class="font-bold text-obsidian text-sm">تعديل حساب الأدمن (الإيميل والباسورد)</h3>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم الأدمن</label>
+              <input id="acc-name" type="text" value="${esc(user ? user.name : '')}" required placeholder="مدير النظام" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">البريد الإلكتروني الجديد</label>
+              <input id="acc-email" type="email" value="${esc(user ? user.email : '')}" required placeholder="admin@thecitydevelopments.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-en" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">كلمة المرور الحالية (مطلوبة للتأكيد) *</label>
+              <input id="acc-current-pw" type="password" required placeholder="أدخل كلمة المرور الحالية" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">كلمة المرور الجديدة (اختياري)</label>
+              <input id="acc-new-pw" type="password" minlength="8" placeholder="اتركها فارغة إن لم ترغب بتغييرها" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-obsidian text-gold font-bold text-sm hover:opacity-90 transition">حفظ بيانات الحساب</button>
           </form>
           <a href="/api/settings/backup" class="block text-center w-full py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-sm text-obsidian hover:bg-slate-50">تحميل نسخة احتياطية JSON</a>
         </div>
@@ -331,14 +370,22 @@ const AdminApp = (() => {
       });
     }
 
-    const pf = document.getElementById('adm-password-form');
-    if (pf) {
-      pf.addEventListener('submit', async (e) => {
+    const af = document.getElementById('adm-account-form');
+    if (af) {
+      af.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await API.changePassword(document.getElementById('pw-current').value, document.getElementById('pw-new').value);
-          pf.reset();
-          showToast('تم تغيير كلمة المرور بنجاح.');
+          const res = await API.updateAccount({
+            name: document.getElementById('acc-name').value.trim(),
+            email: document.getElementById('acc-email').value.trim(),
+            currentPassword: document.getElementById('acc-current-pw').value,
+            newPassword: document.getElementById('acc-new-pw').value
+          });
+          user = res.user;
+          document.getElementById('admin-user-label').textContent = `${user.name} • ${user.email}`;
+          document.getElementById('acc-current-pw').value = '';
+          document.getElementById('acc-new-pw').value = '';
+          showToast('تم تحديث البريد الإلكتروني وبيانات الحساب بنجاح.');
         } catch (err) { showToast(err.message, 'error'); }
       });
     }
@@ -347,28 +394,101 @@ const AdminApp = (() => {
     lucide.createIcons();
   }
 
+  /* ====== Floors Builder Helpers ====== */
+  function renderFloorsBuilder() {
+    const container = document.getElementById('pf-floors-container');
+    if (!container) return;
+    if (currentFloors.length === 0) {
+      container.innerHTML = '<p class="text-xs text-slate-400">لا توجد أدوار مضافة بعد. اضغط "إضافة دور" لإضافة تفاصيل المساحات.</p>';
+      return;
+    }
+    container.innerHTML = currentFloors.map((f, idx) => `
+      <div class="grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200">
+        <input type="text" value="${esc(f.label)}" oninput="AdminApp.updateFloorField(${idx}, 'label', this.value)" placeholder="مثال: الدور الأرضي" class="col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+        <input type="text" value="${esc(f.usage)}" oninput="AdminApp.updateFloorField(${idx}, 'usage', this.value)" placeholder="النشاط (محلات/عيادات)" class="col-span-4 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+        <input type="number" min="1" value="${esc(f.area)}" oninput="AdminApp.updateFloorField(${idx}, 'area', this.value)" placeholder="م²" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs" />
+        <button type="button" onclick="AdminApp.removeFloorRow(${idx})" class="col-span-1 p-1.5 text-red-500 hover:bg-red-50 rounded-lg flex items-center justify-center" title="حذف الدور">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    `).join('');
+    lucide.createIcons({ root: container });
+  }
+
+  function addFloorRow() {
+    currentFloors.push({ label: '', labelEn: '', usage: '', area: '' });
+    renderFloorsBuilder();
+  }
+
+  function updateFloorField(idx, field, val) {
+    if (currentFloors[idx]) currentFloors[idx][field] = val;
+  }
+
+  function removeFloorRow(idx) {
+    currentFloors.splice(idx, 1);
+    renderFloorsBuilder();
+  }
+
+  /* ====== Image Compression (Device Upload -> Base64 JPEG) ====== */
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('تعذّر قراءة ملف الصورة.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('الملف المختار ليس صورة صالحة.'));
+        img.onload = () => {
+          const maxW = 1200;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          resolve(dataUrl);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openProjectModal(id = '') {
     document.getElementById('admin-project-form').reset();
     document.getElementById('pf-id').value = id;
+    document.getElementById('pf-image-status').textContent = 'يتم ضغط الصورة المختارة من الجهاز تلقائيًا لتُحفظ بسرعة داخل قاعدة البيانات.';
+
     if (id) {
       const p = data.projects.find(x => x.id === id);
       if (!p) return;
       document.getElementById('admin-project-modal-title').textContent = 'تعديل المشروع';
-      document.getElementById('pf-name').value = p.name;
-      document.getElementById('pf-city').value = p.city;
-      document.getElementById('pf-category').value = p.category;
-      document.getElementById('pf-status').value = p.status;
-      document.getElementById('pf-description').value = p.description;
+      document.getElementById('pf-name').value = p.name || '';
+      document.getElementById('pf-city').value = p.city || '';
+      document.getElementById('pf-category').value = p.category || '';
+      document.getElementById('pf-status').value = p.status || 'قائم';
+      document.getElementById('pf-description').value = p.description || '';
+      document.getElementById('pf-locationDetails').value = p.locationDetails || '';
+      document.getElementById('pf-unitTypes').value = p.unitTypes || '';
+      document.getElementById('pf-startingPrice').value = p.startingPrice || '';
+      document.getElementById('pf-paymentPlan').value = p.paymentPlan || '';
+      document.getElementById('pf-deliveryDate').value = p.deliveryDate || '';
+      document.getElementById('pf-totalFloors').value = p.totalFloors || '';
       document.getElementById('pf-highlights').value = (p.highlights || []).join(', ');
       document.getElementById('pf-landArea').value = p.landArea ?? '';
       document.getElementById('pf-builtRatio').value = p.builtRatio ?? '';
       document.getElementById('pf-plazaRatio').value = p.plazaRatio ?? '';
-      document.getElementById('pf-image').value = p.image || '';
+      document.getElementById('pf-image').value = p.image || '/assets/masa-mall.jpg';
+      document.getElementById('pf-image-preview').src = p.image || '/assets/masa-mall.jpg';
       document.getElementById('pf-spotlight').checked = Boolean(p.spotlight);
+      currentFloors = Array.isArray(p.floors) ? p.floors.map(f => ({ ...f })) : [];
     } else {
       document.getElementById('admin-project-modal-title').textContent = 'إضافة مشروع جديد';
       document.getElementById('pf-image').value = '/assets/masa-mall.jpg';
+      document.getElementById('pf-image-preview').src = '/assets/masa-mall.jpg';
+      currentFloors = [];
     }
+    renderFloorsBuilder();
     const m = document.getElementById('admin-project-modal');
     m.classList.remove('hidden'); m.classList.add('flex');
     lucide.createIcons({ root: m });
@@ -463,6 +583,37 @@ const AdminApp = (() => {
       closeConfirm();
     });
 
+    // Live preview when pasting image URL
+    const imgInput = document.getElementById('pf-image');
+    if (imgInput) {
+      imgInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val) document.getElementById('pf-image-preview').src = val;
+      });
+    }
+
+    // Device file picker -> compress to JPEG Data URL
+    const fileInput = document.getElementById('pf-image-file');
+    if (fileInput) {
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const statusEl = document.getElementById('pf-image-status');
+        statusEl.textContent = 'جارٍ ضغط وتجهيز الصورة...';
+        try {
+          const dataUrl = await compressImageFile(file);
+          document.getElementById('pf-image').value = dataUrl;
+          document.getElementById('pf-image-preview').src = dataUrl;
+          const kb = Math.round((dataUrl.length * 0.75) / 1024);
+          statusEl.textContent = `تم اختيار الصورة بنجاح (${kb} KB تقريباً) وجاهزة للحفظ.`;
+          showToast('تم تحميل الصورة من الجهاز بنجاح.', 'info');
+        } catch (err) {
+          statusEl.textContent = err.message;
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('login-error');
@@ -487,12 +638,19 @@ const AdminApp = (() => {
         category: document.getElementById('pf-category').value.trim(),
         status: document.getElementById('pf-status').value,
         description: document.getElementById('pf-description').value.trim(),
+        locationDetails: document.getElementById('pf-locationDetails').value.trim(),
+        unitTypes: document.getElementById('pf-unitTypes').value.trim(),
+        startingPrice: document.getElementById('pf-startingPrice').value.trim(),
+        paymentPlan: document.getElementById('pf-paymentPlan').value.trim(),
+        deliveryDate: document.getElementById('pf-deliveryDate').value.trim(),
+        totalFloors: document.getElementById('pf-totalFloors').value.trim(),
         highlights: document.getElementById('pf-highlights').value,
         landArea: document.getElementById('pf-landArea').value || null,
         builtRatio: document.getElementById('pf-builtRatio').value || null,
         plazaRatio: document.getElementById('pf-plazaRatio').value || null,
         image: document.getElementById('pf-image').value.trim() || '/assets/masa-mall.jpg',
-        spotlight: document.getElementById('pf-spotlight').checked
+        spotlight: document.getElementById('pf-spotlight').checked,
+        floors: currentFloors
       };
       try {
         if (id) await API.updateProject(id, payload);
@@ -500,7 +658,7 @@ const AdminApp = (() => {
         closeProjectModal();
         await loadAllData();
         render();
-        showToast(id ? 'تم تحديث المشروع.' : 'تمت إضافة المشروع بنجاح.');
+        showToast(id ? 'تم تحديث المشروع وتفاصيله.' : 'تمت إضافة المشروع بنجاح.');
       } catch (err) { showToast(err.message, 'error'); }
     });
 
@@ -544,6 +702,7 @@ const AdminApp = (() => {
   return {
     logout, setTab, openProjectModal, closeProjectModal, setSpotlight, deleteProject,
     updateInquiryStatus, deleteInquiry, openLeaderModal, closeLeaderModal, deleteLeader,
-    openValueModal, closeValueModal, deleteValue
+    openValueModal, closeValueModal, deleteValue,
+    addFloorRow, updateFloorField, removeFloorRow
   };
 })();

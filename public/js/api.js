@@ -30,6 +30,9 @@ const API = {
   me() {
     return this.request('/api/auth/me');
   },
+  updateAccount(payload) {
+    return this.request('/api/auth/account', { method: 'PUT', body: JSON.stringify(payload) });
+  },
   changePassword(currentPassword, newPassword) {
     return this.request('/api/auth/change-password', { method: 'PUT', body: JSON.stringify({ currentPassword, newPassword }) });
   },
